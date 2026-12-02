@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="{{GOOGLE_FONTS_URL}}" rel="stylesheet" />
+  <style>
+    :root {
+      --dark-bg: #202226;
+      --light-text: #DFDDD9;
+      --light-bg: #FAF9F5;
+      --dark-text: rgb(51, 51, 51);
+      --muted: rgba(175, 173, 169, 0.5);
+      --muted-strong: rgba(175, 173, 169, 0.85);
+      --highlight: #ebfcf6;
+      {{THEME_VARS}}
+      --col-width: {{COL_WIDTH}}px;
+      --inner-margin: 85px;
+      --line-height-code: 24px;
+      --unfocused-opacity: 0.28;
+      --font-heading: {{FONT_HEADING}};
+      --font-body: {{FONT_BODY}};
+      --font-mono: Consolas, Menlo, Monaco, "JetBrains Mono", "SFMono-Regular", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: {{BODY_LINE_HEIGHT}};
+      color: var(--dark-text);
+      background-color: var(--light-bg);
+      overflow-x: clip;
+    }
+
+    /* Split-canvas layout: 50% dark left / 50% warm paper right */
+    .didact-page {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .didact-dark-gutter {
+      background-color: var(--dark-bg);
+      color: var(--light-text);
+      width: 0;
+      flex: 0 0 0;
+      min-height: 100vh;
+    }
+
+    .didact-light-pane {
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+      width: 100%;
+      flex: 1 1 100%;
+    }
+
+    .didact-main {
+      width: var(--col-width);
+      max-width: 84%;
+      margin: 0 auto;
+      padding: 112px 0;
+    }
+
+    @media screen and (min-width: {{BREAKPOINT_PX}}px) {
+      .didact-page {
+        min-width: {{MIN_DESKTOP_WIDTH}}px;
+      }
+      .didact-dark-gutter {
+        width: 50%;
+        flex: 0 0 50%;
+      }
+      .didact-light-pane {
+        width: 50%;
+        flex: 0 0 50%;
+      }
+      .didact-main {
+        box-sizing: content-box;
+        width: var(--col-width);
+        max-width: none;
+        margin: 0;
+        padding: 256px 0 256px var(--inner-margin);
+      }
+    }
+
+    /* Hero section: author/date floats right-aligned on dark left half */
+    .didact-hero {
+      position: relative;
+    }
+
+    .didact-hero-aside {
+      position: static;
+      width: 100%;
+      text-align: left;
+      color: var(--dark-text);
+      margin-bottom: 24px;
+    }
+
+    .didact-hero-aside p {
+      margin: 0;
+      padding-top: 7px;
+    }
+
+    .didact-hero-author {
+      font-weight: 400;
+    }
+
+    .didact-hero-date {
+      font-size: 13.3px;
+      opacity: 0.85;
+    }
+
+    .didact-title {
+      padding: 0 0 48px 0;
+      margin: 0 0 28px 0;
+      font-size: 36px;
+      font-family: var(--font-heading);
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    @media screen and (min-width: {{BREAKPOINT_PX}}px) {
+      .didact-hero-aside {
+        position: absolute;
+        top: 0;
+        right: calc(var(--col-width) + 2 * var(--inner-margin));
+        width: var(--col-width);
+        text-align: right;
+        color: var(--light-text);
+        margin-bottom: 0;
+      }
+      .didact-title {
+        font-size: 40px;
+        padding-bottom: 80px;
+      }
+    }
+
+    /* Editorial prose typography */
+    .didact-prose h2,
+    .didact-step-body h2 {
+      font-family: var(--font-heading);
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 56px 0 28px 0;
+      letter-spacing: -0.015em;
+    }
+
+    .didact-prose h3,
+    .didact-step-body h3 {
+      font-family: var(--font-heading);
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 56px 0 28px 0;
+      letter-spacing: -0.01em;
+    }
+
+    .didact-step-body > h2:first-child,
+    .didact-step-body > h3:first-child {
+      margin-top: 0;
+    }
+
+    .didact-prose h4,
+    .didact-step-body h4 {
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 32px 0 14px 0;
+    }
+
+    .didact-prose p,
+    .didact-step-body p {
+      margin: 0 0 28px 0;
+    }
+
+    .didact-step-body > *:last-child {
+      margin-bottom: 0;
+    }
+
+    .didact-prose a,
+    .didact-step-body a,
+    .didact-footer a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid var(--muted);
+      transition: border-color 0.15s ease;
+    }
+
+    .didact-prose a:hover,
+    .didact-step-body a:hover,
+    .didact-footer a:hover {
+      border-bottom-color: var(--dark-text);
+    }
+
+    .didact-hero-aside a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: none;
+    }
+
+    .didact-prose ul,
+    .didact-prose ol,
+    .didact-step-body ul,
+    .didact-step-body ol {
+      padding: 0;
+      margin: 0 0 28px 28px;
+      list-style-position: outside;
+    }
+
+    .didact-prose li,
+    .didact-step-body li {
+      margin-bottom: 6px;
+    }
+
+    .didact-prose li p,
+    .didact-step-body li p {
+      margin-bottom: 14px;
+    }
+
+    .didact-prose strong,
+    .didact-step-body strong {
+      font-weight: 700;
+    }
+
+    .didact-prose code,
+    .didact-step-body code,
+    .didact-footer code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--inline-code);
+    }
+
+    .didact-prose blockquote,
+    .didact-step-body blockquote {
+      margin: 0 24px 28px 24px;
+      padding-left: 16px;
+      border-left: 2px solid var(--muted);
+      opacity: 0.82;
+    }
+
+    .didact-prose hr,
+    .didact-step-body hr {
+      border: 0;
+      border-top: 1px solid var(--muted);
+      margin: 40px 0;
+    }
+
+    /* Standalone light-paper code block inside prose */
+    .didact-light-pre {
+      margin: 0 0 28px 0;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 85%;
+      line-height: 1.6;
+      tab-size: 2;
+      hyphens: none;
+      overflow-x: auto;
+      border-radius: 10px;
+      color: var(--dark-text);
+      background-color: var(--light-bg);
+      border-left: 2px solid var(--muted);
+      white-space: pre-wrap;
+    }
+
+    .didact-light-pre code {
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .didact-light-pre .tok-accent {
+      color: var(--light-code-accent);
+    }
+
+    .didact-light-pre .tok-comment {
+      font-style: italic;
+      opacity: 0.72;
+    }
+
+    /* Wave container: spans across the 50/50 seam on desktop */
+    .didact-wave {
+      width: 100%;
+      margin-left: 0;
+      margin-bottom: 28px;
+      position: relative;
+      display: block;
+    }
+
+    .didact-sticker-col {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 48vh;
+      background-color: var(--dark-bg);
+      padding: 0 20px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .didact-sticker {
+      position: static;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .didact-scroller {
+      padding-top: 64px;
+      width: auto;
+      padding-left: 0;
+    }
+
+    .didact-step {
+      position: relative;
+      padding: 20px 0;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+    }
+
+    .didact-step-body {
+      width: 100%;
+    }
+
+    .didact-step-bar {
+      position: absolute;
+      left: -20px;
+      top: 0%;
+      bottom: 100%;
+      width: 3px;
+      border-radius: 3px;
+      background-color: var(--muted);
+      opacity: 0;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .didact-step-rail {
+      position: absolute;
+      left: -24px;
+      top: 12px;
+      bottom: 12px;
+      width: 12px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .didact-step:hover .didact-step-rail {
+      opacity: 1;
+    }
+
+    .didact-step-rail::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: rgba(175, 173, 169, 0.22);
+      border-radius: 1px;
+    }
+
+    @media screen and (min-width: {{BREAKPOINT_PX}}px) {
+      .didact-wave {
+        width: calc(2 * var(--col-width) + 2 * var(--inner-margin));
+        margin-left: calc(-1 * (var(--col-width) + 2 * var(--inner-margin)));
+        display: flex;
+        align-items: stretch;
+      }
+
+      .didact-sticker-col {
+        box-sizing: content-box;
+        width: var(--col-width);
+        margin-left: 0;
+        position: static;
+        top: auto;
+        z-index: auto;
+        height: auto;
+        padding: 0 var(--inner-margin) 0 0;
+        background-color: transparent;
+        box-shadow: none;
+        flex: 0 0 auto;
+      }
+
+      .didact-sticker {
+        position: sticky;
+        top: 20vh;
+        height: 60vh;
+        max-height: 60vh;
+        width: 100%;
+      }
+
+      .didact-scroller {
+        box-sizing: content-box;
+        padding-top: 0;
+        width: var(--col-width);
+        padding-left: var(--inner-margin);
+        flex: 0 0 auto;
+      }
+
+      .didact-step {
+        min-height: 400px;
+        padding: 28px 0;
+      }
+
+      .didact-step-bar {
+        left: -24px;
+      }
+    }
+
+    /* Dark CodeSurfer stage */
+    .cs-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--dark-bg);
+      color: var(--light-text);
+    }
+
+    .cs-title {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--light-text);
+      opacity: 0;
+      padding: 6px 0 10px 0;
+      background: linear-gradient(to bottom, var(--dark-bg) 65%, transparent);
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .cs-title.has-title {
+      opacity: 0.58;
+    }
+
+    .cs-toolbar {
+      position: absolute;
+      top: 6px;
+      right: 4px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .cs-stage:hover .cs-toolbar,
+    .cs-stage:focus-within .cs-toolbar {
+      opacity: 1;
+    }
+
+    .cs-step-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(223, 221, 217, 0.55);
+      user-select: none;
+    }
+
+    .cs-copy-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--light-text);
+      background: rgba(223, 221, 217, 0.08);
+      border: 1px solid rgba(223, 221, 217, 0.16);
+      border-radius: 4px;
+      padding: 2px 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .cs-copy-btn:hover {
+      background: rgba(223, 221, 217, 0.16);
+      border-color: var(--code-accent);
+      color: var(--code-accent);
+    }
+
+    .cs-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .cs-pre {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      line-height: var(--line-height-code);
+      tab-size: 2;
+      white-space: pre;
+      color: var(--light-text);
+      background-color: transparent;
+      will-change: transform;
+      transform-origin: 0 0;
+    }
+
+    .cs-line-wrap {
+      overflow: hidden;
+      will-change: height, opacity, transform;
+    }
+
+    .cs-line {
+      display: block;
+      height: var(--line-height-code);
+      line-height: var(--line-height-code);
+      white-space: pre;
+    }
+
+    /* Authentic Didact duotone syntax highlighting */
+    .cs-pre .tok-accent {
+      color: var(--code-accent);
+    }
+
+    .cs-pre .tok-comment {
+      font-style: italic;
+      opacity: 0.72;
+    }
+
+    .cs-pre .tok-dim {
+      opacity: var(--unfocused-opacity);
+    }
+
+    /* Soft edge fade masks when code extends beyond sticky viewport */
+    .cs-stage::before,
+    .cs-stage::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 24px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .cs-stage::before {
+      top: 0;
+      background: linear-gradient(to bottom, var(--dark-bg), transparent);
+    }
+
+    .cs-stage::after {
+      bottom: 0;
+      background: linear-gradient(to top, var(--dark-bg), transparent);
+    }
+
+    /* DiagramWave sticky visual stage */
+    .dw-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--dark-bg);
+      color: var(--light-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dw-frame {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      will-change: opacity, transform;
+      pointer-events: none;
+    }
+
+    .dw-frame svg,
+    .dw-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Footer */
+    .didact-footer {
+      padding-top: 28px;
+      text-align: center;
+    }
+
+    .didact-footer-ornament {
+      font-size: 2rem;
+      letter-spacing: 0.3em;
+      margin: 0 0 28px 0;
+      opacity: 0.65;
+      user-select: none;
+    }
+
+    .didact-footer-body {
+      text-align: left;
+      font-size: 0.95em;
+      opacity: 0.9;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="didact-page">
+    <aside class="didact-dark-gutter" aria-hidden="true"></aside>
+    <div class="didact-light-pane">
+      <main class="didact-main">
+        <header class="didact-hero">
+          {{HERO_ASIDE_HTML}}
+          <h1 class="didact-title">{{HERO_TITLE}}</h1>
+        </header>
+
+        {{CONTENT_HTML}}
+
+        {{FOOTER_HTML}}
+      </main>
+    </div>
+  </div>
+
+  <script id="didact-data" type="application/json">{{DIDACT_DATA_JSON}}</script>
+  <script>
+    (function () {
+      "use strict";
+
+      const dataEl = document.getElementById("didact-data");
+      if (!dataEl) return;
+      const DIDACT = JSON.parse(dataEl.textContent || "{}");
+      const WAVES_DATA = DIDACT.waves || {};
+      const LINE_H = 24;
+      const UNFOCUSED_OPACITY = 0.28;
+      const SLIDE_X = 220;
+      const BREAKPOINT = {{BREAKPOINT_PX}};
+
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function clamp(v, lo, hi) {
+        return v < lo ? lo : v > hi ? hi : v;
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function ease(t) {
+        const c = clamp(t, 0, 1);
+        return c * c * (3 - 2 * c);
+      }
+
+      function phaseProgress(t, start, end) {
+        if (t <= start) return 0;
+        if (t >= end) return 1;
+        return ease((t - start) / (end - start));
+      }
+
+      // Compute LCS line alignment between stepA.rawLines and stepB.rawLines
+      function computeLCS(a, b) {
+        const m = a.length;
+        const n = b.length;
+        const dp = new Array(m + 1);
+        for (let i = 0; i <= m; i++) {
+          dp[i] = new Int32Array(n + 1);
+        }
+        for (let i = m - 1; i >= 0; i--) {
+          for (let j = n - 1; j >= 0; j--) {
+            if (a[i] === b[j]) {
+              dp[i][j] = dp[i + 1][j + 1] + 1;
+            } else {
+              dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+            }
+          }
+        }
+
+        const ops = [];
+        let i = 0;
+        let j = 0;
+        while (i < m && j < n) {
+          if (a[i] === b[j]) {
+            ops.push({ type: "stay", idxA: i, idxB: j });
+            i++;
+            j++;
+          } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+            ops.push({ type: "exit", idxA: i, idxB: -1 });
+            i++;
+          } else {
+            ops.push({ type: "enter", idxA: -1, idxB: j });
+            j++;
+          }
+        }
+        while (i < m) {
+          ops.push({ type: "exit", idxA: i, idxB: -1 });
+          i++;
+        }
+        while (j < n) {
+          ops.push({ type: "enter", idxA: -1, idxB: j });
+          j++;
+        }
+        return ops;
+      }
+
+      function getStepFocusBounds(step) {
+        const total = step.rawLines.length;
+        if (total === 0) return { min: 0, max: 0, count: 1 };
+        let min = total;
+        let max = -1;
+        for (let i = 0; i < total; i++) {
+          if (step.focused[i]) {
+            if (i < min) min = i;
+            if (i > max) max = i;
+          }
+        }
+        if (max === -1) return { min: 0, max: total - 1, count: total };
+        return { min: min, max: max, count: max - min + 1 };
+      }
+
+      // Measure monospace character width accurately once
+      const measureCanvas = document.createElement("canvas");
+      const measureCtx = measureCanvas.getContext("2d");
+
+      function measureStepWidth(step, stageEl) {
+        if (!measureCtx) return 320;
+        const computed = window.getComputedStyle(stageEl);
+        const fontFamily = computed.getPropertyValue("--font-mono") || "monospace";
+        measureCtx.font = "15px " + fontFamily.trim();
+        let maxW = 0;
+        for (let i = 0; i < step.rawLines.length; i++) {
+          const expanded = step.rawLines[i].replace(/\t/g, "  ");
+          const w = measureCtx.measureText(expanded).width;
+          if (w > maxW) maxW = w;
+        }
+        return maxW;
+      }
+
+      function computeFraming(step, stageW, stageH, hasTitle) {
+        const topPad = hasTitle ? 34 : 18;
+        const bottomPad = 18;
+        const availH = Math.max(80, stageH - topPad - bottomPad);
+        const availW = Math.max(120, stageW - 8);
+
+        const rawW = step._measuredW || 240;
+        let scale = Math.min(1, availW / (rawW + 12));
+        scale = Math.max(0.58, scale);
+
+        const totalLines = Math.max(1, step.rawLines.length);
+        const totalH = totalLines * LINE_H * scale;
+        const bounds = getStepFocusBounds(step);
+        const focusH = bounds.count * LINE_H * scale;
+        const focusMidY = ((bounds.min + bounds.max + 1) / 2) * LINE_H * scale;
+
+        let panY;
+        if (totalH <= availH) {
+          // Entire snippet fits cleanly — center it vertically
+          panY = topPad + (availH - totalH) / 2;
+        } else if (focusH > availH) {
+          // Focused block is taller than viewport — align top of focused range cleanly
+          panY = topPad - bounds.min * LINE_H * scale + 6;
+        } else {
+          // Center focused block in viewport, gently clamped within code bounds
+          const desired = topPad + availH / 2 - focusMidY;
+          const minPan = topPad + availH - totalH;
+          const maxPan = topPad;
+          panY = clamp(desired, minPan, maxPan);
+        }
+
+        return { scale: scale, panY: panY };
+      }
+
+      function initCodeWave(waveEl, waveData) {
+        const steps = waveData.steps || [];
+        if (steps.length === 0) return null;
+
+        const stageEl = waveEl.querySelector(".cs-stage");
+        const preEl = waveEl.querySelector(".cs-pre");
+        const titleEl = waveEl.querySelector(".cs-title");
+        const pillEl = waveEl.querySelector(".cs-step-pill");
+        const copyBtn = waveEl.querySelector(".cs-copy-btn");
+        const stepEls = Array.from(waveEl.querySelectorAll(".didact-step"));
+        const barEls = stepEls.map(function (el) {
+          return el.querySelector(".didact-step-bar");
+        });
+
+        // Precompute LCS transitions between consecutive pairs
+        const transitions = [];
+        for (let k = 0; k < steps.length - 1; k++) {
+          const ops = computeLCS(steps[k].rawLines, steps[k + 1].rawLines);
+          let exitCount = 0;
+          let enterCount = 0;
+          for (let i = 0; i < ops.length; i++) {
+            if (ops[i].type === "exit") ops[i].order = exitCount++;
+            else if (ops[i].type === "enter") ops[i].order = enterCount++;
+            else ops[i].order = 0;
+          }
+          transitions.push({ ops: ops, exitCount: exitCount, enterCount: enterCount });
+        }
+
+        let activePair = -1;
+        let domNodes = [];
+        let lastTitle = "";
+        let lastStepIdx = -1;
+        let stageW = 420;
+        let stageH = 400;
+
+        function measureAll() {
+          const rect = stageEl.getBoundingClientRect();
+          stageW = rect.width || 420;
+          stageH = rect.height || 400;
+          for (let i = 0; i < steps.length; i++) {
+            steps[i]._measuredW = measureStepWidth(steps[i], stageEl);
+          }
+        }
+
+        measureAll();
+
+        // Copy current active step code
+        if (copyBtn) {
+          copyBtn.addEventListener("click", function () {
+            const idx = clamp(Math.round(state.current), 0, steps.length - 1);
+            const text = steps[idx].rawLines.join("\n");
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () {
+                const orig = copyBtn.textContent;
+                copyBtn.textContent = "Copied";
+                setTimeout(function () {
+                  copyBtn.textContent = orig;
+                }, 1400);
+              });
+            }
+          });
+        }
+
+        // Clickable step indicator rails
+        stepEls.forEach(function (stepEl, idx) {
+          const rail = stepEl.querySelector(".didact-step-rail");
+          const bar = barEls[idx];
+          const scrollToStep = function () {
+            const isDesktop = window.innerWidth >= BREAKPOINT;
+            const focusRatio = isDesktop ? 0.5 : 0.72;
+            const rect = stepEl.getBoundingClientRect();
+            const stepCenterDoc = rect.top + window.scrollY + rect.height / 2;
+            const targetScroll = stepCenterDoc - window.innerHeight * focusRatio;
+            window.scrollTo({ top: Math.max(0, targetScroll), behavior: "smooth" });
+          };
+          if (rail) rail.addEventListener("click", scrollToStep);
+          if (bar) bar.addEventListener("click", scrollToStep);
+        });
+
+        function buildPairDOM(pairIdx) {
+          activePair = pairIdx;
+          preEl.innerHTML = "";
+          domNodes = [];
+
+          if (steps.length === 1 || pairIdx >= steps.length - 1) {
+            const step = steps[steps.length - 1];
+            for (let i = 0; i < step.htmlLines.length; i++) {
+              const wrap = document.createElement("div");
+              wrap.className = "cs-line-wrap";
+              wrap.style.height = LINE_H + "px";
+              wrap.style.opacity = step.focused[i] ? "1" : String(UNFOCUSED_OPACITY);
+              const line = document.createElement("div");
+              line.className = "cs-line";
+              line.innerHTML = step.htmlLines[i] || " ";
+              wrap.appendChild(line);
+              preEl.appendChild(wrap);
+              domNodes.push({ type: "single", wrap: wrap, line: line });
+            }
+            return;
+          }
+
+          const stepA = steps[pairIdx];
+          const stepB = steps[pairIdx + 1];
+          const tr = transitions[pairIdx];
+
+          for (let i = 0; i < tr.ops.length; i++) {
+            const op = tr.ops[i];
+            const wrap = document.createElement("div");
+            wrap.className = "cs-line-wrap";
+            const line = document.createElement("div");
+            line.className = "cs-line";
+
+            let htmlA = "";
+            let htmlB = "";
+            let opA = 1;
+            let opB = 1;
+
+            if (op.type === "stay") {
+              htmlA = stepA.htmlLines[op.idxA] || " ";
+              htmlB = stepB.htmlLines[op.idxB] || " ";
+              opA = stepA.focused[op.idxA] ? 1 : UNFOCUSED_OPACITY;
+              opB = stepB.focused[op.idxB] ? 1 : UNFOCUSED_OPACITY;
+              line.innerHTML = htmlA;
+            } else if (op.type === "exit") {
+              htmlA = stepA.htmlLines[op.idxA] || " ";
+              opA = stepA.focused[op.idxA] ? 1 : UNFOCUSED_OPACITY;
+              opB = 0;
+              line.innerHTML = htmlA;
+            } else {
+              htmlB = stepB.htmlLines[op.idxB] || " ";
+              opA = 0;
+              opB = stepB.focused[op.idxB] ? 1 : UNFOCUSED_OPACITY;
+              line.innerHTML = htmlB;
+            }
+
+            wrap.appendChild(line);
+            preEl.appendChild(wrap);
+            domNodes.push({
+              type: op.type,
+              order: op.order,
+              wrap: wrap,
+              line: line,
+              htmlA: htmlA,
+              htmlB: htmlB,
+              htmlDiffers: op.type === "stay" && htmlA !== htmlB,
+              showingB: false,
+              opA: opA,
+              opB: opB,
+            });
+          }
+        }
+
+        function render(p, targetP) {
+          const maxP = steps.length - 1;
+          const clampedP = clamp(p, 0, maxP);
+          const pairIdx = maxP === 0 ? 0 : Math.min(Math.floor(clampedP), maxP - 1);
+          const t = maxP === 0 ? 0 : clampedP - pairIdx;
+
+          if (pairIdx !== activePair) {
+            buildPairDOM(pairIdx);
+          }
+
+          // Update active step indicator bars
+          const u = Math.min(clampedP, clamp(targetP, 0, maxP));
+          const c = Math.max(clampedP, clamp(targetP, 0, maxP));
+          for (let i = 0; i < barEls.length; i++) {
+            const bar = barEls[i];
+            if (!bar) continue;
+            const start = Math.max(u - i, 0);
+            const end = Math.min(c + 1 - i, 1);
+            if (end <= start) {
+              bar.style.top = "0%";
+              bar.style.bottom = "100%";
+              bar.style.opacity = "0";
+            } else {
+              bar.style.top = (start * 100).toFixed(2) + "%";
+              bar.style.bottom = (100 - end * 100).toFixed(2) + "%";
+              bar.style.width = (3 / (1 + c - u)).toFixed(2) + "px";
+              bar.style.opacity = "1";
+            }
+          }
+
+          // Update title & step pill
+          const nearestIdx = clamp(Math.round(clampedP), 0, maxP);
+          if (nearestIdx !== lastStepIdx) {
+            lastStepIdx = nearestIdx;
+            if (pillEl) {
+              pillEl.textContent = (nearestIdx + 1) + " / " + steps.length;
+            }
+            const nextTitle = steps[nearestIdx].title || "";
+            if (titleEl && nextTitle !== lastTitle) {
+              lastTitle = nextTitle;
+              titleEl.textContent = nextTitle;
+              titleEl.classList.toggle("has-title", Boolean(nextTitle));
+            }
+          }
+
+          // Single-step wave framing
+          if (maxP === 0) {
+            const f0 = computeFraming(steps[0], stageW, stageH, Boolean(steps[0].title));
+            preEl.style.transform =
+              "translate3d(0, " + f0.panY.toFixed(2) + "px, 0) scale(" + f0.scale.toFixed(4) + ")";
+            return;
+          }
+
+          const tr = transitions[pairIdx];
+          const exitCount = Math.max(1, tr.exitCount);
+          const enterCount = Math.max(1, tr.enterCount);
+
+          // Animate 3-phase LCS line choreography
+          for (let i = 0; i < domNodes.length; i++) {
+            const node = domNodes[i];
+            const wrap = node.wrap;
+
+            if (node.type === "stay") {
+              wrap.style.height = LINE_H + "px";
+              wrap.style.transform = "translate3d(0, 0, 0)";
+              const op = lerp(node.opA, node.opB, phaseProgress(t, 0.15, 0.85));
+              wrap.style.opacity = op.toFixed(3);
+              if (node.htmlDiffers) {
+                const wantB = t >= 0.5;
+                if (wantB !== node.showingB) {
+                  node.showingB = wantB;
+                  node.line.innerHTML = wantB ? node.htmlB : node.htmlA;
+                }
+              }
+            } else if (node.type === "exit") {
+              // Staggered slide-out in [0, 0.28], height collapse in [0.25, 0.75]
+              const stagger = exitCount > 1 ? (node.order / (exitCount - 1)) * 0.08 : 0;
+              const slideP = phaseProgress(t, stagger, 0.22 + stagger);
+              const collapseP = phaseProgress(t, 0.25, 0.75);
+              const h = LINE_H * (1 - collapseP);
+              const op = node.opA * (1 - slideP);
+              const tx = -SLIDE_X * slideP;
+              wrap.style.height = h.toFixed(2) + "px";
+              wrap.style.opacity = op.toFixed(3);
+              wrap.style.transform = "translate3d(" + tx.toFixed(1) + "px, 0, 0)";
+            } else if (node.type === "enter") {
+              // Height expand in [0.25, 0.75], staggered slide-in in [0.70, 1.00]
+              const stagger = enterCount > 1 ? (node.order / (enterCount - 1)) * 0.08 : 0;
+              const expandP = phaseProgress(t, 0.25, 0.75);
+              const slideP = phaseProgress(t, 0.70 + stagger, 0.92 + stagger);
+              const h = LINE_H * expandP;
+              const op = node.opB * slideP;
+              const tx = SLIDE_X * (1 - slideP);
+              wrap.style.height = h.toFixed(2) + "px";
+              wrap.style.opacity = op.toFixed(3);
+              wrap.style.transform = "translate3d(" + tx.toFixed(1) + "px, 0, 0)";
+            }
+          }
+
+          // Smooth auto-pan & auto-scale between stepA and stepB
+          const fA = computeFraming(steps[pairIdx], stageW, stageH, Boolean(steps[pairIdx].title));
+          const fB = computeFraming(steps[pairIdx + 1], stageW, stageH, Boolean(steps[pairIdx + 1].title));
+          const et = ease(t);
+          const scale = lerp(fA.scale, fB.scale, et);
+          const panY = lerp(fA.panY, fB.panY, et);
+          preEl.style.transform =
+            "translate3d(0, " + panY.toFixed(2) + "px, 0) scale(" + scale.toFixed(4) + ")";
+        }
+
+        const state = {
+          el: waveEl,
+          stepEls: stepEls,
+          target: 0,
+          current: 0,
+          velocity: 0,
+          measure: measureAll,
+          render: render,
+        };
+
+        render(0, 0);
+        return state;
+      }
+
+      function initDiagramWave(waveEl) {
+        const frameEls = Array.from(waveEl.querySelectorAll(".dw-frame"));
+        const stepEls = Array.from(waveEl.querySelectorAll(".didact-step"));
+        const barEls = stepEls.map(function (el) {
+          return el.querySelector(".didact-step-bar");
+        });
+        if (frameEls.length === 0) return null;
+
+        stepEls.forEach(function (stepEl, idx) {
+          const rail = stepEl.querySelector(".didact-step-rail");
+          const bar = barEls[idx];
+          const scrollToStep = function () {
+            const isDesktop = window.innerWidth >= BREAKPOINT;
+            const focusRatio = isDesktop ? 0.5 : 0.72;
+            const rect = stepEl.getBoundingClientRect();
+            const stepCenterDoc = rect.top + window.scrollY + rect.height / 2;
+            window.scrollTo({
+              top: Math.max(0, stepCenterDoc - window.innerHeight * focusRatio),
+              behavior: "smooth",
+            });
+          };
+          if (rail) rail.addEventListener("click", scrollToStep);
+          if (bar) bar.addEventListener("click", scrollToStep);
+        });
+
+        function render(p, targetP) {
+          const maxP = frameEls.length - 1;
+          const clampedP = clamp(p, 0, maxP);
+          const k = Math.floor(clampedP);
+          const t = clampedP - k;
+          const et = ease(t);
+
+          for (let i = 0; i < frameEls.length; i++) {
+            const fr = frameEls[i];
+            if (i === k) {
+              const op = k === maxP ? 1 : 1 - et;
+              const ty = k === maxP ? 0 : -12 * et;
+              const sc = k === maxP ? 1 : 1 - 0.02 * et;
+              fr.style.opacity = op.toFixed(3);
+              fr.style.transform =
+                "translate3d(0, " + ty.toFixed(1) + "px, 0) scale(" + sc.toFixed(4) + ")";
+            } else if (i === k + 1) {
+              const ty = 12 * (1 - et);
+              const sc = 0.98 + 0.02 * et;
+              fr.style.opacity = et.toFixed(3);
+              fr.style.transform =
+                "translate3d(0, " + ty.toFixed(1) + "px, 0) scale(" + sc.toFixed(4) + ")";
+            } else {
+              fr.style.opacity = "0";
+            }
+          }
+
+          const u = Math.min(clampedP, clamp(targetP, 0, maxP));
+          const c = Math.max(clampedP, clamp(targetP, 0, maxP));
+          for (let i = 0; i < barEls.length; i++) {
+            const bar = barEls[i];
+            if (!bar) continue;
+            const start = Math.max(u - i, 0);
+            const end = Math.min(c + 1 - i, 1);
+            if (end <= start) {
+              bar.style.top = "0%";
+              bar.style.bottom = "100%";
+              bar.style.opacity = "0";
+            } else {
+              bar.style.top = (start * 100).toFixed(2) + "%";
+              bar.style.bottom = (100 - end * 100).toFixed(2) + "%";
+              bar.style.width = (3 / (1 + c - u)).toFixed(2) + "px";
+              bar.style.opacity = "1";
+            }
+          }
+        }
+
+        const state = {
+          el: waveEl,
+          stepEls: stepEls,
+          target: 0,
+          current: 0,
+          velocity: 0,
+          measure: function () {},
+          render: render,
+        };
+
+        render(0, 0);
+        return state;
+      }
+
+      // Compute continuous scroll progress for a wave relative to the viewport focus line
+      function computeTargetProgress(stepEls) {
+        const n = stepEls.length;
+        if (n <= 1) return 0;
+        const isDesktop = window.innerWidth >= BREAKPOINT;
+        const focusY = window.innerHeight * (isDesktop ? 0.5 : 0.72);
+
+        const centers = new Array(n);
+        for (let i = 0; i < n; i++) {
+          const r = stepEls[i].getBoundingClientRect();
+          centers[i] = r.top + r.height * 0.5;
+        }
+
+        if (focusY <= centers[0]) return 0;
+        if (focusY >= centers[n - 1]) return n - 1;
+
+        for (let i = 0; i < n - 1; i++) {
+          if (focusY >= centers[i] && focusY <= centers[i + 1]) {
+            const span = Math.max(1, centers[i + 1] - centers[i]);
+            const raw = (focusY - centers[i]) / span;
+            // Subtle reading plateau near step centers (0..0.18 holds step i, 0.82..1 holds i+1)
+            const plateau = clamp((raw - 0.14) / 0.72, 0, 1);
+            return i + plateau;
+          }
+        }
+        return n - 1;
+      }
+
+      // Initialize all waves on the page
+      const controllers = [];
+      const waveElements = Array.from(document.querySelectorAll(".didact-wave"));
+      waveElements.forEach(function (waveEl) {
+        const id = waveEl.getAttribute("data-wave-id");
+        const type = waveEl.getAttribute("data-wave-type");
+        if (type === "code" && id && WAVES_DATA[id]) {
+          const ctrl = initCodeWave(waveEl, WAVES_DATA[id]);
+          if (ctrl) controllers.push(ctrl);
+        } else if (type === "diagram") {
+          const ctrl = initDiagramWave(waveEl);
+          if (ctrl) controllers.push(ctrl);
+        }
+      });
+
+      if (controllers.length === 0) return;
+
+      let rafId = null;
+      let lastTime = 0;
+
+      function updateTargets() {
+        for (let i = 0; i < controllers.length; i++) {
+          controllers[i].target = computeTargetProgress(controllers[i].stepEls);
+        }
+      }
+
+      function tick(now) {
+        const dt = lastTime ? Math.min(0.032, (now - lastTime) / 1000) : 0.016;
+        lastTime = now;
+
+        const reduce = reducedMotionQuery.matches;
+        let moving = false;
+
+        for (let i = 0; i < controllers.length; i++) {
+          const ctrl = controllers[i];
+          if (reduce) {
+            ctrl.current = Math.round(ctrl.target);
+            ctrl.velocity = 0;
+            ctrl.render(ctrl.current, ctrl.target);
+          } else {
+            const stiffness = 180;
+            const damping = 24;
+            const diff = ctrl.target - ctrl.current;
+            const accel = diff * stiffness - ctrl.velocity * damping;
+            ctrl.velocity += accel * dt;
+            ctrl.current += ctrl.velocity * dt;
+
+            if (Math.abs(diff) < 0.0005 && Math.abs(ctrl.velocity) < 0.0005) {
+              ctrl.current = ctrl.target;
+              ctrl.velocity = 0;
+            } else {
+              moving = true;
+            }
+            ctrl.render(ctrl.current, ctrl.target);
+          }
+        }
+
+        if (moving) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          rafId = null;
+          lastTime = 0;
+        }
+      }
+
+      function scheduleTick() {
+        updateTargets();
+        if (rafId === null) {
+          lastTime = 0;
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }
+
+      window.addEventListener("scroll", scheduleTick, { passive: true });
+      window.addEventListener("resize", function () {
+        for (let i = 0; i < controllers.length; i++) {
+          controllers[i].measure();
+        }
+        scheduleTick();
+      });
+
+      // Re-measure once webfonts finish loading
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          for (let i = 0; i < controllers.length; i++) {
+            controllers[i].measure();
+          }
+          scheduleTick();
+        });
+      }
+
+      // Keyboard navigation: j / k jumps smoothly between scroll steps
+      const allSteps = Array.from(document.querySelectorAll(".didact-step"));
+      window.addEventListener("keydown", function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target.isContentEditable) return;
+        if (e.key !== "j" && e.key !== "k") return;
+        if (allSteps.length === 0) return;
+
+        const isDesktop = window.innerWidth >= BREAKPOINT;
+        const focusRatio = isDesktop ? 0.5 : 0.72;
+        const focusY = window.innerHeight * focusRatio;
+
+        let nearest = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < allSteps.length; i++) {
+          const r = allSteps[i].getBoundingClientRect();
+          const d = Math.abs(r.top + r.height / 2 - focusY);
+          if (d < bestDist) {
+            bestDist = d;
+            nearest = i;
+          }
+        }
+
+        const next = e.key === "j"
+          ? Math.min(allSteps.length - 1, nearest + 1)
+          : Math.max(0, nearest - 1);
+        const r = allSteps[next].getBoundingClientRect();
+        const targetScroll = r.top + window.scrollY + r.height / 2 - focusY;
+        window.scrollTo({ top: Math.max(0, targetScroll), behavior: "smooth" });
+      });
+
+      // Initial render at current scroll position
+      scheduleTick();
+    })();
+  </script>
+</body>
+</html>
